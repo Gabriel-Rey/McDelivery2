@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>McDelivery® | Order Your Favorites</title>
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Leaflet Map Library -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #faf5ea;
+            color: #2c2a27;
+        }
+        .app {
+            max-width: 1440px;
+            margin: 0 auto;
+            background: #ffffff;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.02);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        /* navbar */
+        .navbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 2rem;
+            border-bottom: 1px solid #ffe1b5;
+            background: #fff;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .mcd-icon {
+            background: #da291c;
+            color: #ffc72c;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.9rem;
+            font-family: monospace;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .brand {
+            font-size: 1.7rem;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            background: linear-gradient(135deg, #da291c, #b81a0f);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            text-decoration: none;
+            font-weight: 500;
+            color: #2d2a24;
+            transition: 0.2s;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+        .nav-links a:hover, .nav-links .active-link {
+            color: #da291c;
+        }
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+        .btn-outline {
+            border: 1.5px solid #da291c;
+            background: transparent;
+            padding: 0.5rem 1.3rem;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #da291c;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+        .btn-outline:hover {
+            background: #da291c;
+            color: white;
+        }
+        .btn-primary {
+            background: #da291c;
+            border: none;
+            padding: 0.5rem 1.3rem;
+            border-radius: 40px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+        .btn-primary:hover {
+            background: #b81f13;
+            transform: scale(0.97);
+        }
+        /* location hero */
+        .hero {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            padding: 2rem 2rem 1rem;
+            background: linear-gradient(105deg, #fff8ef 0%, #ffffff 100%);
+        }
+        .intro {
+            flex: 1.2;
+        }
+        .intro h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: -1px;
+        }
+        .highlight {
+            color: #da291c;
+            border-bottom: 3px solid #ffc72c;
+        }
+        .subhead {
+            font-size: 1rem;
+            color: #5e5544;
+            margin: 1rem 0 1.5rem;
+            max-width: 85%;
+        }
+        .location-card {
+            flex: 1;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.08);
+            padding: 1.5rem 1.8rem;
+            border: 1px solid #fff0da;
+        }
+        .location-card h3 {
+            font-weight: 700;
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            gap: 8px;
+        }
+        .address-tip {
+            font-size: 0.8rem;
+            color: #8b7a66;
+            margin-bottom: 1rem;
+        }
+        .search-box {
+            display: flex;
+            background: #f5f2ed;
+            border-radius: 60px;
+            align-items: center;
+            padding: 0.2rem 0.2rem 0.2rem 1rem;
+            border: 1px solid #ffe2bb;
+            transition: 0.2s;
+        }
+        .search-box:focus-within {
+            border-color: #da291c;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(218,41,28,0.1);
+        }
+        .search-box i {
+            color: #ad9c84;
+        }
+        .search-box input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 0.9rem 0.8rem;
+            font-size: 0.95rem;
+            outline: none;
+            font-family: inherit;
+        }
+        .search-box button {
+            background: #da291c;
+            border: none;
+            color: white;
+            padding: 0.6rem 1.3rem;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .map-area {
+            margin: 1rem 0;
+            background: #e6dccd;
+            border-radius: 24px;
+            height: 250px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #ffdcac;
+            cursor: grab;
+            z-index: 10;
+        }
+        .map-area:active {
+            cursor: grabbing;
+        }
+        .map-area .leaflet-container {
+            border-radius: 24px;
+        }
+        .leaflet-marker-icon {
+            filter: drop-shadow(0 3px 4px rgba(0,0,0,0.2));
+        }
+        .map-pin {
+            display: none;
+        }
+        .drag-hint {
+            position: absolute;
+            bottom: 8px;
+            right: 10px;
+            background: rgba(0,0,0,0.55);
+            backdrop-filter: blur(4px);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            pointer-events: none;
+        }
+        .map-note {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff2e2;
+            padding: 0.7rem 1rem;
+            border-radius: 20px;
+            margin: 0.8rem 0 0.5rem;
+            font-size: 0.8rem;
+        }
+        .confirm-btn {
+            width: 100%;
+            background: #ffbc0d;
+            border: none;
+            padding: 1rem;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 1rem;
+            color: #2d2a24;
+            cursor: pointer;
+            margin-top: 0.8rem;
+            transition: 0.15s;
+        }
+        .confirm-btn:hover {
+            background: #f0a800;
+            transform: translateY(-1px);
+        }
+        /* favorites menu */
+        .favorites {
+            padding: 2rem 2rem 1rem;
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+        .section-header h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 1.5rem;
+        }
+        .menu-card {
+            background: #fffaf2;
+            border-radius: 28px;
+            padding: 1.2rem 0.8rem;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #feebd2;
+        }
+        .menu-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 25px -12px rgba(0,0,0,0.12);
+            border-color: #ffc489;
+        }
+        .menu-emoji {
+            font-size: 2.5rem;
+            background: #fde8d3;
+            width: 75px;
+            height: 75px;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        .menu-card h4 {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        .price {
+            font-weight: 700;
+            color: #da291c;
+        }
+        .cart-badge {
+            background: white;
+            border-radius: 60px;
+            padding: 0.4rem 1.2rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .action-bar {
+            margin: 0.5rem 2rem 1rem;
+            background: #fef5e9;
+            border-radius: 28px;
+            padding: 1rem 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+        .order-buttons {
+            display: flex;
+            gap: 12px;
+        }
+        .order-buttons button {
+            background: white;
+            border: 1px solid #f8d9ae;
+            padding: 0.6rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .order-buttons button:hover {
+            background: #da291c;
+            color: white;
+            border-color: #da291c;
+        }
+        /* cart slide panel */
+        .cart-panel {
+            position: fixed;
+            right: -380px;
+            top: 0;
+            width: 360px;
+            height: 100vh;
+            background: white;
+            box-shadow: -5px 0 30px rgba(0,0,0,0.1);
+            z-index: 1000;
+            transition: 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            font-family: 'Inter', sans-serif;
+        }
+        .cart-panel.open {
+            right: 0;
+        }
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ffe1c6;
+            padding-bottom: 1rem;
+        }
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            margin: 1rem 0;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #f0e4d4;
+        }
+        .cart-total {
+            font-weight: 800;
+            font-size: 1.2rem;
+            border-top: 2px dashed #ffd28f;
+            padding-top: 1rem;
+            margin-top: 0.5rem;
+        }
+        .checkout-btn {
+            background: #ffbc0d;
+            width: 100%;
+            padding: 0.9rem;
+            border-radius: 50px;
+            border: none;
+            font-weight: 800;
+            margin-top: 0.8rem;
+            cursor: pointer;
+        }
+        .footer {
+            background: #1e1915;
+            color: #e7dfd3;
+            padding: 2rem 2rem 1rem;
+            border-radius: 32px 32px 0 0;
+            margin-top: 2rem;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+        }
+        .footer-col h4 {
+            color: #ffc72c;
+            margin-bottom: 1rem;
+        }
+        .footer-col a {
+            display: block;
+            color: #cfc7bc;
+            text-decoration: none;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+        }
+        .social-icons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+        .social-icons i {
+            font-size: 1.3rem;
+            cursor: pointer;
+        }
+        .copyright {
+            text-align: center;
+            font-size: 0.75rem;
+            border-top: 1px solid #2f2a24;
+            padding-top: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.open {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 28px;
+            padding: 2.5rem;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .modal-header {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            color: #2c2a27;
+        }
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #2c2a27;
+            font-size: 0.95rem;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            border: 1.5px solid #ffe1c6;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #da291c;
+            box-shadow: 0 0 0 3px rgba(218,41,28,0.1);
+        }
+        .form-group input::placeholder {
+            color: #b8a99d;
+        }
+        .password-field {
+            position: relative;
+        }
+        .password-field input {
+            padding-right: 3rem;
+        }
+        .toggle-password {
+            position: absolute;
+            top: 50%;
+            right: 1rem;
+            transform: translateY(-50%);
+            color: #a18672;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .toggle-password:hover {
+            color: #da291c;
+        }
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        .modal-btn {
+            flex: 1;
+            padding: 0.9rem;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .modal-btn-primary {
+            background: #da291c;
+            color: white;
+        }
+        .modal-btn-primary:hover {
+            background: #b81f13;
+            transform: translateY(-2px);
+        }
+        .modal-btn-secondary {
+            background: #f5f2ed;
+            color: #2c2a27;
+            border: 1px solid #ffe1c6;
+        }
+        .modal-btn-secondary:hover {
+            background: #ffe1c6;
+        }
+        .modal-toggle {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #5e5544;
+            margin-top: 1rem;
+        }
+        .modal-toggle a {
+            color: #da291c;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .modal-toggle a:hover {
+            text-decoration: underline;
+        }
+        .toast {
+            position: fixed;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2a2825;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            z-index: 3000;
+            transition: 0.2s;
+            pointer-events: none;
+            background: #da291cea;
+            backdrop-filter: blur(4px);
+            font-family: monospace;
+        }
+        @media (max-width: 780px) {
+            .navbar { flex-direction: column; gap: 12px; }
+            .hero { flex-direction: column; }
+            .intro h1 { font-size: 2rem; }
+            .cart-panel { width: 100%; right: -100%; }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="navbar">
+        <div class="logo">
+            <div class="mcd-icon">M</div>
+            <span class="brand">McDelivery®</span>
+        </div>
+        <div class="nav-links">
+            <a class="active-link" data-nav="home">Home</a>
+            <a data-nav="menu">Menu</a>
+            <a id="sendToManyNav">Send to Many</a>
+            <a id="ordersNav">Orders</a>
+            <div class="nav-buttons">
+                <button class="btn-outline" id="signUpBtn">Sign Up</button>
+                <button class="btn-primary" id="logInBtn">Log In</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero">
+        <div class="intro">
+            <h1>Craving <span class="highlight">your favorites</span>?<br> Get McDelivery®.</h1>
+            <p class="subhead">Hot, fresh, and fast — from our kitchen to your door. Find the store nearest you.</p>
+            <div class="cart-badge"><i class="fas fa-bicycle"></i> Free delivery over ₱850*</div>
+        </div>
+        <div class="location-card">
+            <h3><i class="fas fa-location-dot"></i> Enter Location</h3>
+            <div class="address-tip">Enter your delivery address to find the store nearest you.</div>
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="addressInput" placeholder="Search for your address here." value="SM Mall of Asia, Pasay, Metro Manila">
+                <button id="searchAddrBtn"><i class="fas fa-arrow-right"></i></button>
+            </div>
+            <div class="map-area" id="interactiveMap"></div>
+            <div class="map-note"><i class="fas fa-info-circle"></i> Drag the marker or click on map to adjust location</div>
+            <button class="confirm-btn" id="confirmLocationBtn">Confirm Location <i class="fas fa-check-circle"></i></button>
+        </div>
+    </div>
+
+    <div class="favorites" id="menuSection">
+        <div class="section-header">
+            <h2><i class="fas fa-burger"></i> Search for McDonald's favorites</h2>
+            <span style="color:#da291c; font-weight:500;">🔥 McSaver deals</span>
+        </div>
+        <div class="menu-grid" id="menuGrid"></div>
+    </div>
+
+    <div class="action-bar">
+        <div class="cart-badge"><i class="fas fa-users"></i> Send to Many · Group ordering ready</div>
+        <div class="order-buttons">
+            <button id="sendToManyBtn"><i class="fas fa-share-alt"></i> Invite friends</button>
+            <button id="viewOrdersBtn"><i class="fas fa-clock"></i> Order History</button>
+            <button id="cartIconBtn"><i class="fas fa-shopping-bag"></i> Cart (<span id="cartCount">0</span>)</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="footer-grid">
+            <div class="footer-col"><h4>About</h4><a>Contact Us</a><a>Careers</a><a>Charity</a></div>
+            <div class="footer-col"><h4>Legal</h4><a>Terms & Conditions</a><a>Privacy Policy</a><a>Business Opportunities</a></div>
+            <div class="footer-col"><h4>McDelivery</h4><a>Store Locator</a><a>FAQs</a></div>
+            <div class="footer-col"><h4>For news and updates, follow us</h4><div class="social-icons"><i class="fab fa-instagram"></i><i class="fab fa-twitter"></i><i class="fab fa-facebook-f"></i><i class="fab fa-tiktok"></i></div></div>
+        </div>
+        <div class="copyright">© 2025 McDonald's. I'm lovin' it™</div>
+    </div>
+</div>
+
+<!-- Cart Side Panel -->
+<div id="cartPanel" class="cart-panel">
+    <div class="cart-header"><h3>Your Bag</h3><i id="closeCart" class="fas fa-times" style="cursor:pointer; font-size:1.4rem;"></i></div>
+    <div id="cartItemsList" class="cart-items">Your cart is empty.</div>
+    <div class="cart-total">Total: ₱<span id="cartTotalAmount">0.00</span></div>
+    <button class="checkout-btn" id="checkoutBtn">Proceed to Checkout 🍔</button>
+</div>
+
+<div id="toastMsg" class="toast" style="opacity:0; visibility:hidden;"></div>
+
+<!-- Sign Up Modal -->
+<div id="signupModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">Create Account</div>
+        <form id="signupForm">
+            <div class="form-group">
+                <label for="signupName">Full Name</label>
+                <input type="text" id="signupName" placeholder="John Doe" required>
+            </div>
+            <div class="form-group">
+                <label for="signupEmail">Email</label>
+                <input type="email" id="signupEmail" placeholder="you@example.com" required>
+            </div>
+            <div class="form-group">
+                <label for="signupPassword">Password</label>
+                <div class="password-field">
+                    <input type="password" id="signupPassword" placeholder="••••••••" required>
+                    <i class="fas fa-eye toggle-password" data-target="signupPassword" title="Show / hide password"></i>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="signupConfirm">Confirm Password</label>
+                <div class="password-field">
+                    <input type="password" id="signupConfirm" placeholder="••••••••" required>
+                    <i class="fas fa-eye toggle-password" data-target="signupConfirm" title="Show / hide password"></i>
+                </div>
+            </div>
+            <div class="modal-buttons">
+                <button type="button" class="modal-btn modal-btn-secondary" onclick="closeSignupModal()">Cancel</button>
+                <button type="submit" class="modal-btn modal-btn-primary">Sign Up</button>
+            </div>
+            <div class="modal-toggle">Already have an account? <a onclick="switchToLogin()">Log In</a></div>
+        </form>
+    </div>
+</div>
+
+<!-- Log In Modal -->
+<div id="loginModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">Welcome Back</div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="loginEmail">Email</label>
+                <input type="email" id="loginEmail" placeholder="you@example.com" required>
+            </div>
+            <div class="form-group">
+                <label for="loginPassword">Password</label>
+                <div class="password-field">
+                    <input type="password" id="loginPassword" placeholder="••••••••" required>
+                    <i class="fas fa-eye toggle-password" data-target="loginPassword" title="Show / hide password"></i>
+                </div>
+            </div>
+            <div class="modal-buttons">
+                <button type="button" class="modal-btn modal-btn-secondary" onclick="closeLoginModal()">Cancel</button>
+                <button type="submit" class="modal-btn modal-btn-primary">Log In</button>
+            </div>
+            <div class="modal-toggle">Don't have an account? <a onclick="switchToSignup()">Sign Up</a></div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // === ALL PRICES CONVERTED TO PHILIPPINE PESO (PHP) ===
+    // Using local McDonald's Philippines pricing (realistic estimates)
+    const menuData = [
+        { id: 1, name: "Big Mac®", icon: "🍔", price: 205.00 },
+        { id: 2, name: "World Famous Fries", icon: "🍟", price: 89.00 },
+        { id: 3, name: "Chicken McNuggets (6pc)", icon: "🍗", price: 149.00 },
+        { id: 4, name: "McFlurry® Oreo", icon: "🍦", price: 79.00 },
+        { id: 5, name: "Quarter Pounder®", icon: "🧀", price: 225.00 },
+        { id: 6, name: "Apple Pie", icon: "🥧", price: 59.00 }
+    ];
+    
+    let cart = [];
+    function updateCartUI() {
+        const cartItemsDiv = document.getElementById('cartItemsList');
+        const cartTotalSpan = document.getElementById('cartTotalAmount');
+        const cartCountSpan = document.getElementById('cartCount');
+        if(cart.length === 0) {
+            cartItemsDiv.innerHTML = 'Your cart is empty. Add some favorites!';
+            cartTotalSpan.innerText = '0.00';
+            if(cartCountSpan) cartCountSpan.innerText = '0';
+            return;
+        }
+        let html = '';
+        let total = 0;
+        cart.forEach((item, idx) => {
+            total += item.price * item.quantity;
+            html += `<div class="cart-item">
+                        <div><strong>${item.name}</strong> x${item.quantity}</div>
+                        <div>₱${(item.price * item.quantity).toFixed(2)} 
+                        <i class="fas fa-trash-alt" style="color:#da291c; margin-left:10px; cursor:pointer;" data-idx="${idx}"></i>
+                        </div>
+                    </div>`;
+        });
+        cartItemsDiv.innerHTML = html;
+        cartTotalSpan.innerText = total.toFixed(2);
+        if(cartCountSpan) cartCountSpan.innerText = cart.reduce((acc,i)=>acc+i.quantity,0);
+        // attach delete events
+        document.querySelectorAll('.cart-item .fa-trash-alt').forEach(el => {
+            el.addEventListener('click', (e) => {
+                const idx = parseInt(el.getAttribute('data-idx'));
+                if(!isNaN(idx)) {
+                    cart.splice(idx,1);
+                    updateCartUI();
+                    showToast(`🗑️ Item removed from cart`);
+                }
+            });
+        });
+    }
+    
+    function addToCart(menuItem) {
+        const existing = cart.find(i => i.id === menuItem.id);
+        if(existing) existing.quantity++;
+        else cart.push({ ...menuItem, quantity: 1 });
+        updateCartUI();
+        showToast(`✅ ${menuItem.name} added to cart! (₱${menuItem.price.toFixed(2)})`);
+        openCartPanel(false);
+    }
+    
+    function showToast(msg, duration=2200) {
+        let toast = document.getElementById('toastMsg');
+        if(!toast) {
+            const div = document.createElement('div');
+            div.id = 'toastMsg';
+            div.className = 'toast';
+            div.style.cssText = 'position:fixed; bottom:25px; left:50%; transform:translateX(-50%); background:#da291c; color:white; padding:12px 24px; border-radius:60px; z-index:3000; opacity:0; transition:0.2s;';
+            document.body.appendChild(div);
+            toast = div;
+        }
+        clearTimeout(window.toastTimeout);
+        toast.textContent = msg;
+        toast.style.opacity = '1';
+        toast.style.visibility = 'visible';
+        window.toastTimeout = setTimeout(()=>{
+            toast.style.opacity = '0';
+            toast.style.visibility = 'hidden';
+        }, duration);
+    }
+    
+    function updateAddressInputFromCoords(lat, lng) {
+        const addrInput = document.getElementById('addressInput');
+        fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`)
+            .then(res => res.json())
+            .then(data => {
+                if(data && data.display_name) {
+                    addrInput.value = data.display_name;
+                    showToast(`📍 Location updated: ${data.display_name.split(',')[0]}`);
+                } else {
+                    showToast('📍 Location updated');
+                }
+            })
+            .catch(() => {
+                showToast('📍 Location updated');
+            });
+    }
+    
+    // render menu with PHP
+    const menuGrid = document.getElementById('menuGrid');
+    function buildMenu() {
+        menuGrid.innerHTML = '';
+        menuData.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'menu-card';
+            card.innerHTML = `
+                <div class="menu-emoji">${item.icon}</div>
+                <h4>${item.name}</h4>
+                <div class="price">₱${item.price.toFixed(2)}</div>
+            `;
+            card.addEventListener('click', () => addToCart(item));
+            menuGrid.appendChild(card);
+        });
+    }
+    buildMenu();
+    
+    // --- LEAFLET MAP INITIALIZATION (Metro Manila, Philippines) ---
+    let map;
+    let marker;
+    
+    function initializeMap() {
+        map = L.map('interactiveMap').setView([14.5355, 121.0069], 14); // SM MOA Area
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 19,
+            className: 'map-tiles'
+        }).addTo(map);
+        
+        marker = L.marker([14.5355, 121.0069], {
+            draggable: true,
+            title: 'Delivery Location'
+        }).addTo(map);
+        
+        marker.on('dragend', function() {
+            const coords = marker.getLatLng();
+            updateAddressInputFromCoords(coords.lat, coords.lng);
+        });
+        
+        map.on('click', function(e) {
+            marker.setLatLng(e.latlng);
+            updateAddressInputFromCoords(e.latlng.lat, e.latlng.lng);
+        });
+        
+        setTimeout(() => map.invalidateSize(), 100);
+    }
+    
+    if(document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeMap);
+    } else {
+        initializeMap();
+    }
+    
+    document.getElementById('confirmLocationBtn').addEventListener('click', () => {
+        const addr = document.getElementById('addressInput').value.trim();
+        if(!addr) {
+            showToast("⚠️ Please enter a delivery address.");
+            return;
+        }
+        const coords = marker.getLatLng();
+        showToast(`📍 Delivery confirmed at ${addr.substring(0,30)} — nearest store assigned!`);
+    });
+    
+    document.getElementById('searchAddrBtn').addEventListener('click', () => {
+        const addr = document.getElementById('addressInput').value.trim();
+        if(!addr) {
+            showToast("Type an address first");
+            return;
+        }
+        showToast(`🔍 Searching for "${addr}"...`);
+        fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(addr)}&countrycodes=PH`)
+            .then(res => res.json())
+            .then(results => {
+                if(results.length === 0) {
+                    showToast("❌ Address not found. Try another search.");
+                    return;
+                }
+                const result = results[0];
+                const lat = parseFloat(result.lat);
+                const lng = parseFloat(result.lon);
+                map.setView([lat, lng], 15);
+                marker.setLatLng([lat, lng]);
+                showToast(`✅ Found: ${result.display_name.split(',')[0]}`);
+            })
+            .catch(err => {
+                console.error('Geocoding error:', err);
+                showToast("❌ Could not search address. Try again.");
+            });
+    });
+    
+    // Auth modal handlers
+    document.getElementById('signUpBtn').addEventListener('click', () => {
+        document.getElementById('signupModal').classList.add('open');
+    });
+    document.getElementById('logInBtn').addEventListener('click', () => {
+        document.getElementById('loginModal').classList.add('open');
+    });
+    
+    document.querySelectorAll('.toggle-password').forEach((toggle) => {
+        toggle.addEventListener('click', () => {
+            const targetId = toggle.getAttribute('data-target');
+            const input = document.getElementById(targetId);
+            if (!input) return;
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            toggle.classList.toggle('fa-eye');
+            toggle.classList.toggle('fa-eye-slash');
+        });
+    });
+    
+    function closeSignupModal() {
+        document.getElementById('signupModal').classList.remove('open');
+    }
+    function closeLoginModal() {
+        document.getElementById('loginModal').classList.remove('open');
+    }
+    function switchToSignup() {
+        closeLoginModal();
+        document.getElementById('signupModal').classList.add('open');
+    }
+    function switchToLogin() {
+        closeSignupModal();
+        document.getElementById('loginModal').classList.add('open');
+    }
+    
+  // ========== REPLACE THE ENTIRE AUTHENTICATION SECTION ==========
+
+const API_BASE = 'http://localhost/mcdelivery/api';
+
+// Sign up form handler
+document.getElementById('signupForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const name = document.getElementById('signupName').value.trim();
+    const email = document.getElementById('signupEmail').value.trim();
+    const password = document.getElementById('signupPassword').value;
+    const confirm = document.getElementById('signupConfirm').value;
+    
+    if (!name || !email || !password) {
+        showToast("❌ Please fill in all fields");
+        return;
+    }
+    
+    if (password.length < 6) {
+        showToast("❌ Password must be at least 6 characters");
+        return;
+    }
+    
+    if (password !== confirm) {
+        showToast("❌ Passwords don't match");
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${API_BASE}/signup.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ full_name: name, email, password })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            document.getElementById('signupForm').reset();
+            closeSignupModal();
+            showToast(`✨ ${data.message}`);
+            
+            // Auto login after signup
+            setTimeout(() => {
+                document.getElementById('loginEmail').value = email;
+                document.getElementById('loginPassword').value = password;
+                document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+            }, 1000);
+        } else {
+            showToast(`❌ ${data.message}`);
+        }
+    } catch (error) {
+        showToast("❌ Cannot connect to server. Is XAMPP running?");
+        console.error(error);
+    }
+});
+
+// Log in form handler
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    
+    if (!email || !password) {
+        showToast("❌ Please fill in all fields");
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${API_BASE}/login.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            localStorage.setItem('mcdelivery_user', JSON.stringify(data.user));
+            localStorage.setItem('mcdelivery_token', data.token);
+            
+            document.getElementById('loginForm').reset();
+            closeLoginModal();
+            showToast(`🔐 ${data.message}`);
+            
+            // Update UI
+            const logInBtn = document.getElementById('logInBtn');
+            const signUpBtn = document.getElementById('signUpBtn');
+            logInBtn.textContent = `${data.user.name} (Logout)`;
+            logInBtn.onclick = logout;
+            signUpBtn.style.display = 'none';
+        } else {
+            showToast(`❌ ${data.message}`);
+        }
+    } catch (error) {
+        showToast("❌ Cannot connect to server. Make sure XAMPP Apache is running!");
+        console.error(error);
+    }
+});
+
+function logout() {
+    localStorage.removeItem('mcdelivery_user');
+    localStorage.removeItem('mcdelivery_token');
+    
+    const logInBtn = document.getElementById('logInBtn');
+    const signUpBtn = document.getElementById('signUpBtn');
+    logInBtn.textContent = 'Log In';
+    logInBtn.onclick = () => document.getElementById('loginModal').classList.add('open');
+    signUpBtn.style.display = 'block';
+    showToast('👋 Logged out successfully');
+}
+
+// Check login status on page load
+const savedUser = JSON.parse(localStorage.getItem('mcdelivery_user') || 'null');
+const savedToken = localStorage.getItem('mcdelivery_token');
+
+if (savedUser && savedToken) {
+    const logInBtn = document.getElementById('logInBtn');
+    const signUpBtn = document.getElementById('signUpBtn');
+    logInBtn.textContent = `${savedUser.name} (Logout)`;
+    logInBtn.onclick = logout;
+    signUpBtn.style.display = 'none';
+}
+    
+    // Navigation and features
+    document.getElementById('sendToManyBtn').addEventListener('click', ()=>showToast("👥 Share cart link with friends! Group ordering enabled."));
+    document.getElementById('viewOrdersBtn').addEventListener('click', ()=> { showToast("📋 Your past orders: 2 Big Mac meals, 20pc nuggets."); });
+    document.getElementById('sendToManyNav').addEventListener('click', ()=>showToast("👥 Create a group order and invite friends!"));
+    document.getElementById('ordersNav').addEventListener('click', ()=>showToast("📦 Your order history will appear here after checkout."));
+    
+    const cartPanel = document.getElementById('cartPanel');
+    function openCartPanel(open=true) {
+        if(open) cartPanel.classList.add('open');
+        else cartPanel.classList.remove('open');
+    }
+    document.getElementById('cartIconBtn').addEventListener('click', ()=> openCartPanel(true));
+    document.getElementById('closeCart').addEventListener('click', ()=> openCartPanel(false));
+    document.getElementById('checkoutBtn').addEventListener('click', () => {
+        if(cart.length===0) showToast("🛒 Your cart is empty! Add some favorites.");
+        else {
+            const total = document.getElementById('cartTotalAmount').innerText;
+            showToast(`🎉 Order placed! Total ₱${total}. Delivery in 20-30 min.`);
+            cart = [];
+            updateCartUI();
+            openCartPanel(false);
+        }
+    });
+    
+    // Footer interactions
+    const bizLink = [...document.querySelectorAll('.footer-col a')].find(a => a.innerText.includes('Business Opportunities'));
+    if(bizLink) bizLink.addEventListener('click', (e)=>{ e.preventDefault(); showToast("📈 Learn about franchise & business opportunities with us!"); });
+    const termsLink = [...document.querySelectorAll('.footer-col a')].find(a => a.innerText.includes('Terms & Conditions'));
+    if(termsLink) termsLink.addEventListener('click', ()=>{ showToast("📜 McDelivery terms: delivery fee varies by location."); });
+    const privacyLink = [...document.querySelectorAll('.footer-col a')].find(a => a.innerText.includes('Privacy Policy'));
+    if(privacyLink) privacyLink.addEventListener('click', ()=>{ showToast("🔒 We value your privacy. Read our full policy online."); });
+    document.querySelectorAll('.social-icons i').forEach(icon => {
+        icon.addEventListener('click', ()=> showToast(`📱 Follow us on ${icon.classList[1]} for exclusive offers!`));
+    });
+    document.querySelectorAll('[data-nav]').forEach(el => {
+        el.addEventListener('click', (e) => {
+            if(el.getAttribute('data-nav')==='menu') document.getElementById('menuSection').scrollIntoView({behavior:'smooth'});
+            else if(el.getAttribute('data-nav')==='home') window.scrollTo({top:0,behavior:'smooth'});
+            else showToast(`✨ ${el.innerText} section ready`);
+        });
+    });
+    updateCartUI();
+</script>
+</body>
+</html>
